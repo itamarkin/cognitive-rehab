@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>מערכת שיקום קוגניטיבי – קשב</title>
+<style>
+:root{--bg:#f4f6f9;--cd:#fff;--tx:#1d2733;--mu:#667085;--ac:#2563eb;--bd:#d9dee5;--ok:#16a34a;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171d;--cd:#1c222b;--tx:#e8ecf1;--mu:#98a2b3;--ac:#5b8def;--bd:#334055;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13171d;--cd:#1c222b;--tx:#e8ecf1;--mu:#98a2b3;--ac:#5b8def;--bd:#334055;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#app{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 2px}h2{font-size:17px;margin:12px 0 8px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+.sm{color:var(--mu);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.5}
+input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;max-width:100%}
+textarea{width:100%;min-height:80px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mod{display:flex;flex-direction:column;gap:4px;text-align:start;background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border-radius:8px;border:1px solid transparent}.pl.on{border-color:var(--ac)}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid var(--bd);padding:6px 4px}
+.stage{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;user-select:none;touch-action:manipulation;border-radius:10px;background:var(--bg)}
+.dot{width:150px;height:150px;border-radius:50%}.sq{width:140px;height:140px;border-radius:12px}
+.word{font-size:84px;font-weight:700}.big{font-size:96px;font-weight:700}
+.frame{font-size:72px;font-weight:700;border:10px solid;border-radius:16px;padding:6px 40px}
+.opt{background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:14px 20px;font-size:18px}
+.ch{display:inline-block;width:320px;max-width:100%;margin:6px}.ch svg{width:100%;direction:ltr}
+.ln{stroke:var(--ac);fill:none;stroke-width:2}.pt{fill:var(--ac)}.tx{fill:var(--tx)}
+.stage{position:relative;overflow:hidden;border:1px solid var(--bd);background:radial-gradient(ellipse at 50% 15%,var(--cd),var(--bg) 78%);transition:box-shadow .15s}
+.dot{box-shadow:0 10px 30px rgba(0,0,0,.3),inset -12px -16px 26px rgba(0,0,0,.28),inset 10px 12px 22px rgba(255,255,255,.4);animation:pop .15s ease-out}
+.sq,.frame{box-shadow:0 10px 26px rgba(0,0,0,.28);animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.word{text-shadow:0 4px 14px rgba(0,0,0,.25)}
+.opt{border-radius:14px;box-shadow:0 2px 0 var(--bd);min-width:84px}.opt:active{transform:translateY(2px)}
+.fb{position:absolute;top:10px;inset-inline-end:16px;font-size:46px;font-weight:700;animation:pop .15s}
+.q4,.cv{position:relative;width:100%;max-width:640px;height:340px;margin:auto;direction:ltr}
+.q4{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--bd);border-radius:12px}
+.qc{position:relative;border:1px dashed var(--bd)}
+.fx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;color:var(--mu);z-index:2}
+.tg{position:absolute;font-size:46px;transform:translate(-50%,-50%);animation:pop .15s;cursor:pointer}
+.cv{background:var(--bg);border:2px solid var(--bd);border-radius:12px}
+.vl,.hl{position:absolute;background:var(--bd);opacity:.7}.vl{left:50%;top:0;bottom:0;width:1px}.hl{top:50%;left:0;right:0;height:1px}
+.it{position:absolute;font-size:30px;cursor:pointer;line-height:1;transition:opacity .2s}.it.dn{opacity:.25}.it.bad{outline:2px solid var(--bad);border-radius:50%}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:280px}.pad{height:120px;border-radius:18px;border:0;opacity:.5;transition:opacity .1s,transform .1s}.pad.lit{opacity:1;transform:scale(1.06);filter:brightness(1.3)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:260px;direction:ltr}
+.ring{position:relative;width:260px;height:260px;direction:ltr}.rd{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--bd);transition:all .1s}.rd.on{background:var(--ac);transform:scale(1.35);box-shadow:0 0 18px var(--ac)}
+.nd{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}.nd.dn{background:var(--ok);opacity:.45}
+.hm{display:grid;grid-template-columns:1fr 1fr;direction:ltr;gap:6px;margin:10px 0}.hm>div{color:#fff;text-align:center;padding:14px;border-radius:10px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gr{stroke:var(--bd)}.axl{stroke:var(--mu);stroke-width:1.5}.ax{font-size:11px}.ch{display:block;width:100%;max-width:620px;margin:10px 0}.lg span{margin-inline-end:12px;font-size:13px}
+.stage.gm{background:radial-gradient(ellipse at 50% 0,#1e3a5f,#0b1220 80%);color:#e8ecf1}
+.stage.gm .cv{background:rgba(22,101,52,.25);border-color:#166534}
+.st0{position:absolute;font-size:32px;pointer-events:none;animation:bn .7s infinite alternate;z-index:2}@keyframes bn{to{margin-top:-10px}}
+.scope{position:relative;width:240px;height:240px;border-radius:50%;border:8px solid #0a0a0a;background:radial-gradient(circle,#2b3a2b,#101810);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #64748b,inset 0 0 50px rgba(0,0,0,.8)}
+.scope::before,.scope::after{content:"";position:absolute;background:rgba(239,68,68,.55)}.scope::before{left:50%;top:0;bottom:0;width:1px}.scope::after{top:50%;left:0;right:0;height:1px}
+.scope .word{color:#fde68a;z-index:1}
+@media print{.np{display:none!important}body{background:#fff;color:#000}}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+let DB={patients:[]},cur=null,RUN={alive:false},onResp=null,R=null;
+try{DB=JSON.parse(localStorage.getItem('cogdb')||'{"patients":[]}')}catch(e){}
+const save=()=>{try{localStorage.setItem('cogdb',JSON.stringify(DB));return true}catch(e){app.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--bad)">⚠ השמירה בדפדפן נכשלה – הנתונים לא יישמרו. השתמשו ב"גיבוי ושחזור".</div>');return false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const h=x=>{app.innerHTML=x},disp=x=>{const s=$('#st');if(s)s.innerHTML=x};
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,vr=a=>{if(a.length<2)return NaN;const m=avg(a);return Math.sqrt(a.reduce((q,x)=>q+(x-m)**2,0)/(a.length-1))};
+const w=async ms=>{const g=RUN;await new Promise(r=>setTimeout(r,ms));if(!g.alive)throw 0};
+const resp=(ms,full)=>{const g=RUN;return new Promise((r,j)=>{const t0=performance.now();let rt=null;const me=()=>{if(rt!=null)return;rt=performance.now()-t0;if(!full){clearTimeout(to);fin()}};const fin=()=>{if(onResp===me)onResp=null;g.alive?r(rt):j(0)};const to=setTimeout(fin,ms);onResp=me})};
+const ask=(html,opts,cor)=>new Promise(r=>{disp(html+`<div class="row">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`);const t0=performance.now();document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(cor!=null)fbk(+b.dataset.i===cor);r({i:+b.dataset.i,rt:performance.now()-t0})})});
+document.onkeydown=e=>{if(e.code==='Space'&&onResp){e.preventDefault();onResp()}};
+const RT='זמן תגובה ממוצע (מ״ש)',ACC='דיוק (%)',VAR='שונות – סטיית תקן (מ״ש)';
+const hide=()=>{if(RUN.alive)disp('')};
+
+const MODS=[
+{id:'ar',n:'עוררות',d:'מוכנות לתגובה ומהירות תגובה',t:['rt']},
+{id:'inh',n:'עיכוב תגובה',d:'שליטה בדחפים – לחיצה / אי־לחיצה',t:['gng']},
+{id:'wm',n:'זיכרון עובד',d:'החזקה ועדכון מידע בזיכרון',t:['nb']},
+{id:'foc',n:'מיקוד קשב',d:'התעלמות ממסיחים',t:['stp']},
+{id:'sus',n:'קשב מתמשך',d:'שמירה על ערנות לאורך זמן',t:['cpt']},
+{id:'alt',n:'קשב מתחלף',d:'מעבר גמיש בין כללים',t:['alt']}];
+
+const C=[['אדום','#dc2626'],['כחול','#2563eb'],['ירוק','#16a34a'],['צהוב','#ca8a04']];
+const T={
+rt:{n:'תגובה חזותית פשוטה',ins:'מופיע עיגול אפור. כשהוא הופך לירוק – לחצו מיד (על המסך או ברווח). אל תלחצו לפני כן. המטרה: מהירות, דיוק ועקביות יחד.',
+ def:{trials:15,minD:1,maxD:4},P:[['trials','מספר ניסיונות',5,60,1],['minD','השהיה מינימלית (שנ׳)',.5,10,.5],['maxD','השהיה מקסימלית (שנ׳)',1,15,.5]],key:RT,better:-1,
+ async run(p){const G=RUN;const rts=[];let com=0,om=0;
+  for(let i=0;i<p.trials;i++){disp('<div class="dot" style="background:var(--mu)"></div>');let e=0;onResp=()=>{e++};await w(rnd(p.minD,Math.max(p.minD,p.maxD))*1000);onResp=null;com+=e;
+   disp('<div class="dot" style="background:var(--ok)"></div>');const r=await resp(2000);if(!G.alive)throw 0;r==null?om++:rts.push(r);disp('');await w(300)}
+  return{m:{[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts)),'שגיאות עשייה (לחיצה מוקדמת)':com,'השמטות':om},trials:rts}}},
+gng:{n:'לחץ / אל תלחץ (Go/No-Go)',ins:'עיגול ירוק – לחצו מהר. ריבוע אדום – אל תלחצו!',
+ def:{trials:40,ng:25,dur:700},P:[['trials','מספר גירויים',10,200,1],['ng','אחוז גירויי "אל תלחץ"',10,50,5],['dur','זמן הצגה (מ״ש)',200,2000,100]],key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[];let com=0,om=0,ok=0;
+  const S=shuf(Array.from({length:p.trials},(_,i)=>i<Math.round(p.trials*p.ng/100)));for(let i=0;i<p.trials;i++){const ng=S[i];disp(ng?'<div class="sq" style="background:var(--bad)"></div>':'<div class="dot" style="background:var(--ok)"></div>');setTimeout(()=>{if(G.alive&&RUN===G)disp('')},p.dur);
+   const r=await resp(p.dur+700,true);if(!G.alive)throw 0;
+   if(ng){r!=null?com++:ok++;fbk(r==null)}else{if(r!=null){ok++;rts.push(r)}else om++;fbk(r!=null)}}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts)),'שגיאות עשייה (לחיצה על אדום)':com,'השמטות':om},trials:rts}}},
+nb:{n:'זיכרון עובד – N אחורה',ins:'מופיעות אותיות בזו אחר זו. לחצו (על המסך או ברווח) כשהאות זהה לאות שהופיעה לפני N אותיות.',
+ def:{trials:30,n:1,iv:2500},P:[['trials','מספר גירויים',10,100,1],['n','רמה (N)',1,3,1],['iv','זמן בין גירויים (מ״ש)',1200,5000,100]],key:ACC,better:1,
+ async run(p){const G=RUN;const L='אבגדהוזחטכלמנסעפצקרשת',seq=[],rts=[];let hit=0,mi=0,fa=0;
+  for(let i=0;i<p.trials;i++){const m=i>=p.n&&Math.random()<.3;let c=m?seq[i-p.n]:L[ri(0,L.length-1)];if(!m&&i>=p.n&&c===seq[i-p.n])c=L[(L.indexOf(c)+1)%L.length];seq.push(c);
+   disp(`<div class="word">${c}</div><div class="sm">האם זהה לאות מלפני ${p.n}?</div>`);setTimeout(()=>{if(G.alive&&RUN===G)disp('<div class="word">+</div>')},Math.min(1000,p.iv-400));
+   const r=await resp(p.iv,true);if(!G.alive)throw 0;
+   if(m){if(r!=null){hit++;rts.push(r)}else mi++}else if(r!=null)fa++;if(m||r!=null)fbk(m&&r!=null)}
+  return{m:{[ACC]:Math.round((p.trials-mi-fa)/p.trials*100),'פגיעות':hit,'החמצות':mi,'אזעקות שווא':fa,[RT]:Math.round(avg(rts))},trials:rts}}},
+stp:{n:'מיקוד קשב – סטרופ',ins:'מופיעה מילה שמציינת צבע, בצבע דיו כלשהו. בחרו את צבע הדיו – ולא את מה שכתוב.',
+ def:{trials:24,inc:50},P:[['trials','מספר גירויים',8,100,1],['inc','אחוז גירויים לא תואמים',0,100,10]],key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[],cr=[],ir=[];let ok=0;
+  for(let i=0;i<p.trials;i++){const inc=Math.random()*100<p.inc,a=ri(0,3),b=inc?(a+ri(1,3))%4:a;
+   const r=await ask(`<div class="word" style="color:${C[a][1]}">${C[b][0]}</div><div class="sm">בחרו את צבע הדיו</div>`,C.map(c=>c[0]),a);if(!G.alive)throw 0;
+   if(r.i===a){ok++;rts.push(r.rt);(inc?ir:cr).push(r.rt)}disp('');await w(400)}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'אפקט הפרעה (מ״ש)':ir.length&&cr.length?Math.round(avg(ir)-avg(cr)):null,'שגיאות':p.trials-ok},trials:rts}}},
+cpt:{skin:1,gtx:'צלף – ירו רק על המטרה 🎯 (במקום הספרה 7)',n:'קשב מתמשך – זיהוי מספר 7',ins:'ספרות מופיעות בזו אחר זו. לחצו (על המסך או ברווח) רק כשמופיעה הספרה 7. המשימה ממושכת – שמרו על ריכוז.',
+ def:{trials:80,iv:1200,tp:15},P:[['trials','מספר גירויים',20,400,10],['iv','זמן בין גירויים (מ״ש)',600,3000,100],['tp','אחוז מטרות (7)',5,40,5]],key:'פגיעות (%)',better:1,
+ async run(p){const G=RUN;const rts=[];let hit=0,om=0,fa=0,tg=0;
+  const S=shuf(Array.from({length:p.trials},(_,i)=>i<Math.max(1,Math.round(p.trials*p.tp/100))));for(let i=0;i<p.trials;i++){const t=S[i],d=t?7:[1,2,3,4,5,6,8,9][ri(0,7)];disp(gm()?`<div class="scope"><div class="word">${d===7?'🎯':CPX[d]}</div></div><div class="sm" style="color:#94a3b8">ירו (לחיצה / רווח) רק על המטרה 🎯 – לא על שאר הדמויות</div>`:`<div class="word">${d}</div>`);setTimeout(()=>{if(G.alive&&RUN===G)disp('')},Math.min(500,p.iv-200));
+   const r=await resp(p.iv,true);if(!G.alive)throw 0;
+   if(t){tg++;if(r==null)om++;else{hit++;rts.push(r)}}else if(r!=null)fa++;if(t||r!=null)fbk(t&&r!=null)}
+  return{m:{'פגיעות (%)':tg?Math.round(hit/tg*100):0,'השמטות':om,'שגיאות עשייה':fa,[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts))},trials:rts}}},
+alt:{n:'קשב מתחלף – החלפת כלל',ins:'מספר מופיע בתוך מסגרת. מסגרת כחולה – האם המספר זוגי או אי־זוגי. מסגרת כתומה – האם המספר קטן או גדול מ־5. הכלל מתחלף במהלך המשימה.',
+ def:{trials:30,k:3},P:[['trials','מספר גירויים',10,120,1],['k','החלפת כלל כל כמה גירויים',1,8,1]],key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[],sw=[],rp=[];let ok=0,prev=-1;
+  for(let i=0;i<p.trials;i++){const rule=Math.floor(i/p.k)%2,n=[1,2,3,4,6,7,8,9][ri(0,7)],cor=rule?(n>5?1:0):n%2,s=i>0&&rule!==prev;prev=rule;
+   const r=await ask(`<div class="frame" style="border-color:${rule?'#ea580c':'#2563eb'}">${n}</div>`,rule?['קטן מ־5','גדול מ־5']:['זוגי','אי־זוגי'],cor);if(!G.alive)throw 0;
+   if(r.i===cor){ok++;rts.push(r.rt);(s?sw:rp).push(r.rt)}disp('');await w(400)}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'מחיר החלפה (מ״ש)':sw.length&&rp.length?Math.round(avg(sw)-avg(rp)):null,'שגיאות':p.trials-ok},trials:rts}}}};
+
+const modOf=id=>MODS.find(m=>m.t.includes(id)),pp=id=>({...T[id].def,...(cur.params[id]||{})});
+const bar=(back)=>`<div class="row np"><button class="sec" onclick="${back}">→ חזרה</button><span class="sm">מטופל/ת: <b>${esc(cur.name)}</b></span></div>`;
+
+function home(){RUN.alive=false;onResp=null;
+ h(`<h1>מערכת שיקום קוגניטיבי – קשב</h1><div class="sm">ניהול מטופלים, פרמטרים ותוצאות נשמרים בין פגישות.</div>
+ <div class="card"><h2>מטופלים</h2><div class="row"><input id="pn" placeholder="שם המטופל/ת"><input id="pt" placeholder="הערות (אופציונלי)"><button onclick="addP()">הוספה</button></div>
+ ${DB.patients.map(p=>`<div class="pl ${cur&&cur.id===p.id?'on':''}"><div><b>${esc(p.name)}</b><div class="sm">${esc(p.note||'')} · ${p.results.length} תוצאות שמורות</div></div><div class="row"><button onclick="sel('${p.id}')">בחירה</button><button class="sec" onclick="del('${p.id}',this)">מחיקה</button></div></div>`).join('')||'<div class="sm">אין מטופלים עדיין.</div>'}</div>
+ ${cur?`<div class="row"><button onclick="gmenu()">🎮 משחקים</button><span class="sm">כל המשחקים במקום אחד, לפי תפקוד קוגניטיבי</span></div><h2>מודולים – ${esc(cur.name)}</h2><div class="grid">${MODS.map(m=>`<button class="mod" onclick="menu('${m.id}')"><b>${m.n}</b><span class="sm">${m.d}</span></button>`).join('')}</div>`:'<div class="sm">בחרו מטופל כדי להתחיל.</div>'}
+ <details class="card"><summary>גיבוי ושחזור</summary><div class="sm">הנתונים נשמרים בדפדפן במכשיר זה. להעברה או גיבוי – העתיקו את הטקסט, ולשחזור הדביקו וייבאו.</div><textarea id="bk"></textarea><div class="row"><button onclick="exp()">הצגת גיבוי</button><button class="sec" onclick="imp()">ייבוא</button></div></details>
+ <p class="sm">כלי עזר לטיפול בהדרכת מטפל/ת מוסמך/ת; אינו מכשיר אבחוני מאומת.</p>`)}
+function addP(){const n=$('#pn').value.trim();if(!n)return;const p={id:Date.now().toString(36),name:n,note:$('#pt').value.trim(),params:{},results:[]};DB.patients.push(p);cur=p;save();home()}
+function sel(id){cur=DB.patients.find(p=>p.id===id);home()}
+function del(id,b){if(!b.dataset.s){b.dataset.s=1;b.textContent='לחצו שוב לאישור';return}DB.patients=DB.patients.filter(p=>p.id!==id);if(cur&&cur.id===id)cur=null;save();home()}
+function exp(){$('#bk').value=JSON.stringify(DB)}
+function imp(){try{const d=JSON.parse($('#bk').value);d.patients.forEach(p=>{if(!p||!p.id)throw 0;p.results=Array.isArray(p.results)?p.results:[];p.params=p.params||{};DB.patients=DB.patients.filter(x=>x.id!==p.id);DB.patients.push(p)});mig();save();cur=null;home()}catch(e){$('#bk').value='שגיאה: טקסט גיבוי לא תקין'}}
+
+function menu(mid){RUN.alive=false;const m=MODS.find(x=>x.id===mid);
+ h(bar('home()')+`<h2>${m.n}</h2><div class="grid">${m.t.map(t=>{const rs=cur.results.filter(r=>r.task===t),l=rs[rs.length-1];return`<button class="mod" onclick="cin('${t}')"><b>${T[t].n}</b><span class="sm">${rs.length?`${rs.length} ביצועים · אחרון: ${l.date}`:'טרם בוצע'}</span></button>`}).join('')}</div>`)}
+function prm(id){const t=T[id],p=pp(id);
+ h(bar(`ins('${id}')`)+`<div class="card"><h2>שינוי פרמטרים – ${t.n}</h2>${t.P.map(x=>`<div class="row"><label style="min-width:240px">${x[1]}</label><input type="number" id="p_${x[0]}" value="${p[x[0]]}" min="${x[2]}" max="${x[3]}" step="${x[4]}"></div>`).join('')}<div class="row"><button onclick="savePrm('${id}')">שמירה</button><button class="sec" onclick="ins('${id}')">ביטול</button></div></div>`)}
+function savePrm(id){const o={};T[id].P.forEach(x=>{let v=parseFloat($('#p_'+x[0]).value);if(isNaN(v))v=T[id].def[x[0]];o[x[0]]=Math.min(x[3],Math.max(x[2],v))});cur.params[id]=o;save();ins(id)}
+function rst(id){delete cur.params[id];save();ins(id)}
+
+/* ===== v2 ===== */
+let AC,PR=false;
+const fbOn=()=>PR||DB.fb!==false;
+function tone(f,d,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=v||.06;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function fbk(ok){if(!fbOn())return;const s=$('#st');if(!s)return;s.style.boxShadow=`inset 0 0 0 6px ${ok?'var(--ok)':'var(--bad)'}`;const m=document.createElement('div');m.className='fb';m.textContent=s.classList.contains('gm')?(ok?'🎯':'💥'):(ok?'✓':'✗');m.style.color=ok?'var(--ok)':'var(--bad)';s.appendChild(m);tone(ok?880:220,.12);setTimeout(()=>{s.style.boxShadow='';m.remove()},400)}
+const Q=['שמאל־עליון','ימין־עליון','שמאל־תחתון','ימין־תחתון'],DIS=['🔹','🔸','⚪','🔺','🟣','▫️'],PC=['#ef4444','#3b82f6','#22c55e','#eab308'],FR=['🍎','🍌','🍇','🍓','🍊'];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const cvPos=(n,cols,rows)=>{const c=[];for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)c.push([k,r]);return shuf(c).slice(0,n).map(([k,r])=>[(k+.5)*100/cols+ri(-3,3),(r+.5)*100/rows+ri(-4,4)])};
+const W1=x=>`<div class="word">${x}</div>`;
+
+T.rta={n:'תגובה שמיעתית פשוטה',ins:'הקשיבו. כשתשמעו צליל – לחצו מיד (על המסך או ברווח). אל תלחצו לפני הצליל. יש להפעיל קול.',def:{trials:15,minD:1,maxD:4},P:T.rt.P,key:RT,better:-1,
+ async run(p){const G=RUN;const rts=[];let com=0,om=0;for(let i=0;i<p.trials;i++){disp(W1('🎧')+'<div class="sm">הקשיבו…</div>');let e=0;onResp=()=>{e++};await w(rnd(p.minD,Math.max(p.minD,p.maxD))*1000);onResp=null;com+=e;
+  tone(660,.4);disp(W1('🔊'));const r=await resp(2000);if(!G.alive)throw 0;r==null?om++:rts.push(r);fbk(r!=null);disp('');await w(300)}
+  return{m:{[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts)),'שגיאות עשייה (לחיצה מוקדמת)':com,'השמטות':om},trials:rts}}};
+T.tap={skin:1,gtx:'הכו את הדמות שקופצת (במקום 🎯)',n:'לחיצה על המטרה',ins:'מטרה 🎯 מופיעה במקום אקראי על המסך. לחצו עליה מהר ככל האפשר.',def:{trials:12},P:[['trials','מספר גירויים',5,60,1]],key:RT,better:-1,
+ async run(p){const G=RUN;const rts=[];let mi=0;for(let i=0;i<p.trials;i++){disp('<div class="cv" id="cv"></div>');await w(rnd(600,1800));$('#cv').innerHTML=`<span class="tg" style="left:${ri(8,90)}%;top:${ri(10,88)}%">${gm()?['🎈','👻','🐹'][ri(0,2)]:'🎯'}</span>`;
+  const r=await new Promise(res=>{const t0=performance.now(),to=setTimeout(()=>res(null),3000);$('.tg').onclick=ev=>{ev.stopPropagation();clearTimeout(to);res(performance.now()-t0)}});
+  if(!G.alive)throw 0;r==null?mi++:rts.push(r);if(!gm()||r==null)fbk(r!=null);if(gm()&&r!=null){const e=$('.tg');if(e)e.textContent='💥';await w(250)}}
+  return{m:{[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts)),'השמטות':mi},trials:rts}}};
+T.gng2={n:'Go/No-Go – פירות ודבורה',ins:'לחצו מהר על כל פרי 🍎🍌🍇. אם מופיעה דבורה 🐝 – אל תלחצו!',def:{trials:40,ng:25,dur:800},P:T.gng.P,key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[];let com=0,om=0,ok=0;const S=shuf(Array.from({length:p.trials},(_,i)=>i<Math.round(p.trials*p.ng/100)));for(let i=0;i<p.trials;i++){const ng=S[i];disp(`<div class="word" style="font-size:130px">${ng?'🐝':FR[ri(0,4)]}</div>`);setTimeout(()=>{if(G.alive&&RUN===G)disp('')},p.dur);
+  const r=await resp(p.dur+700,true);if(!G.alive)throw 0;
+  if(ng){r!=null?com++:ok++;fbk(r==null)}else{if(r!=null){ok++;rts.push(r)}else om++;fbk(r!=null)}}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts)),'שגיאות עשייה (לחיצה על דבורה)':com,'השמטות':om},trials:rts}}};
+T.anti={n:'לחיצה הפוכה (אנטי)',ins:'עיגול מופיע בצד אחד של המסך. בחרו את הצד ההפוך לזה שבו הופיע!',def:{trials:24},P:[['trials','מספר גירויים',8,100,1]],key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[];let ok=0;for(let i=0;i<p.trials;i++){const s=ri(0,1);
+  const r=await ask(`<div style="display:flex;justify-content:${s?'flex-end':'flex-start'};width:80%;direction:ltr"><div class="dot" style="background:#7c3aed;width:90px;height:90px"></div></div><div class="sm">בחרו את הצד ההפוך</div>`,['ימין','שמאל'],s);if(!G.alive)throw 0;
+  if(r.i===s){ok++;rts.push(r.rt)}disp('');await w(400)}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'שגיאות':p.trials-ok},trials:rts}}};
+T.sim={n:'זיכרון עובד – רצף צבעים',ins:'צפו ברצף הצבעים שנדלקים, ואז חזרו עליו באותו סדר. אם צדקתם – הרצף מתארך.',def:{trials:6,s:3},P:[['trials','מספר סבבים',2,20,1],['s','אורך רצף התחלתי',2,8,1]],key:'טווח מרבי (צעדים)',better:1,
+ async run(p){const G=RUN;let L=p.s,mx=0,ok=0;const rts=[],pads=()=>`<div class="pads">${PC.map((c,i)=>`<button class="pad" id="pd${i}" style="background:${c}"></button>`).join('')}</div>`;
+  for(let r=0;r<p.trials;r++){const seq=Array.from({length:L},()=>ri(0,3));disp(pads()+'<div class="sm">צפו ברצף…</div>');await w(800);
+   for(const s of seq){$('#pd'+s).classList.add('lit');tone(300+s*120,.3,.05);await w(550);$('#pd'+s).classList.remove('lit');await w(250)}
+   disp(pads()+'<div class="sm">עכשיו אתם!</div>');let good=true;
+   for(const s of seq){const x=await new Promise(res=>{const t0=performance.now();document.querySelectorAll('.pad').forEach((b,i)=>b.onclick=()=>{b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),150);tone(300+i*120,.15,.05);res({i,rt:performance.now()-t0})})});
+    if(!G.alive)throw 0;rts.push(x.rt);if(x.i!==s){good=false;break}}
+   fbk(good);if(good){ok++;mx=Math.max(mx,L);L++}else L=Math.max(2,L-1);await w(800)}
+  return{m:{'טווח מרבי (צעדים)':mx,[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'סבבים תקינים':ok},trials:rts}}};
+T.span={n:'זיכרון עובד – טווח ספרות',ins:'ספרות מופיעות אחת אחת. הקלידו אותן במקשים בסדר שהוצגו (או בסדר הפוך, לפי ההגדרה). אם צדקתם – הרצף מתארך.',def:{trials:5,s:3,rev:0},P:[['trials','מספר סבבים',2,15,1],['s','אורך התחלתי',2,8,1],['rev','סדר הפוך (1=כן)',0,1,1]],key:'טווח מרבי (ספרות)',better:1,
+ async run(p){const G=RUN;let L=p.s,mx=0,ok=0;for(let r=0;r<p.trials;r++){const d=Array.from({length:L},()=>ri(1,9));for(const x of d){disp(W1(x));await w(900);disp('');await w(300)}
+  const tg=p.rev?[...d].reverse():d,ans=[];
+  await new Promise(res=>{const bind=()=>{disp(`<div class="word" style="letter-spacing:6px;min-height:90px">${ans.join('')||'_'}</div><div class="sm">${p.rev?'הקלידו בסדר הפוך':'הקלידו בסדר שהוצג'}</div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="opt" data-n="${n}">${n}</button>`).join('')}<button class="opt" id="bk2">⌫</button><button id="okb">אישור</button></div>`);
+   document.querySelectorAll('.kp [data-n]').forEach(b=>b.onclick=()=>{ans.push(+b.dataset.n);bind()});$('#bk2').onclick=()=>{ans.pop();bind()};$('#okb').onclick=res};bind()});
+  if(!G.alive)throw 0;const good=ans.join()===tg.join();fbk(good);if(good){ok++;mx=Math.max(mx,L);L++}else L=Math.max(2,L-1);await w(800)}
+  return{m:{'טווח מרבי (ספרות)':mx,[ACC]:Math.round(ok/p.trials*100),'סבבים תקינים':ok},trials:[]}}};
+T.srch={n:'חיפוש חזותי',ins:'בין הרבה פריטים דומים מסתתר פריט אחד שונה. מצאו ולחצו עליו מהר. רמת הדמיון נקבעת בפרמטרים: 1 – שונה בצבע (🐞 בין 🐜), 2 – דומה (🕷️ בין 🐜), 3 – כמעט זהה (🐜 הפוכה כמו במראה).',def:{trials:10,cnt:24,sec:10,lvl:2},P:[['trials','מספר מסכים',3,40,1],['cnt','מספר פריטים במסך',8,40,2],['sec','זמן מרבי למסך (שנ׳)',3,30,1],['lvl','רמת דמיון (1=שונה בצבע · 2=דומה · 3=מראה)',1,3,1]],key:RT,better:-1,
+ async run(p){const G=RUN;const rts=[];let er=0,mi=0;for(let i=0;i<p.trials;i++){const pos=cvPos(p.cnt,8,5),k=ri(0,p.cnt-1),C1=[['🐞','🐜'],['🕷️','🐜'],['🐜','🐜']][(p.lvl||2)-1];
+  disp(`<div class="cv">${pos.map(([x,y],j)=>`<span class="it" data-t="${j===k?1:0}" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%)${j===k&&(p.lvl||2)==3?' scaleX(-1)':''}">${j===k?C1[0]:C1[1]}</span>`).join('')}</div>`);
+  const r=await new Promise(res=>{const t0=performance.now(),to=setTimeout(()=>res(null),p.sec*1000);document.querySelectorAll('.it').forEach(e=>e.onclick=()=>{if(e.dataset.t==='1'){clearTimeout(to);res(performance.now()-t0)}else{er++;fbk(false);e.style.opacity=.3}})});
+  if(!G.alive)throw 0;r==null?mi++:rts.push(r);if(r!=null)fbk(true);disp('');await w(500)}
+  return{m:{[RT]:Math.round(avg(rts)),[ACC]:Math.round(rts.length/p.trials*100),'לחיצות שגויות':er,'לא נמצאו':mi},trials:rts}}};
+T.flk={n:'מיקוד קשב – חצים (פלנקר)',ins:'מופיעים 5 חצים. התייחסו רק לחץ האמצעי ובחרו לאיזה כיוון הוא מצביע.',def:{trials:30,inc:50},P:T.stp.P,key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[],cr=[],ir=[],A=['▶','◀'];let ok=0;for(let i=0;i<p.trials;i++){const inc=Math.random()*100<p.inc,d=ri(0,1),f=inc?1-d:d;
+  const r=await ask(`<div class="word" style="letter-spacing:10px;direction:ltr">${A[f]}${A[f]}${A[d]}${A[f]}${A[f]}</div><div class="sm">לאן מצביע החץ האמצעי?</div>`,['ימין','שמאל'],d);if(!G.alive)throw 0;
+  if(r.i===d){ok++;rts.push(r.rt);(inc?ir:cr).push(r.rt)}disp('');await w(400)}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'אפקט הפרעה (מ״ש)':ir.length&&cr.length?Math.round(avg(ir)-avg(cr)):null,'שגיאות':p.trials-ok},trials:rts}}};
+T.ax={n:'קשב מתמשך – A ואחריו X',ins:'אותיות מופיעות בזו אחר זו. לחצו רק כשמופיעה האות X מיד אחרי האות A.',def:{trials:100,iv:1100,tp:20},P:[['trials','מספר גירויים',30,400,10],['iv','זמן בין גירויים (מ״ש)',700,3000,100],['tp','אחוז רצפי A-X',10,40,5]],key:'פגיעות (%)',better:1,
+ async run(p){const G=RUN;const rts=[],O='BCDEFGHJK';let hit=0,om=0,fa=0,tg=0,prev='',force='';
+  for(let i=0;i<p.trials;i++){let c;if(force){c=force;force=''}else{const u=Math.random()*100;if(u<p.tp){c='A';force='X'}else if(u<p.tp+12){c='A';force=O[ri(0,8)]}else c=Math.random()<.12?'X':O[ri(0,8)]}
+   const t=c==='X'&&prev==='A';prev=c;disp(W1(c));setTimeout(()=>{if(G.alive&&RUN===G)disp('')},Math.min(500,p.iv-200));const r=await resp(p.iv,true);if(!G.alive)throw 0;
+   if(t){tg++;r==null?om++:(hit++,rts.push(r))}else if(r!=null)fa++;if(t||r!=null)fbk(t&&r!=null)}
+  return{m:{'פגיעות (%)':tg?Math.round(hit/tg*100):0,'השמטות':om,'שגיאות עשייה':fa,[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts))},trials:rts}}};
+T.vig={n:'קשב מתמשך – קפיצה כפולה',ins:'נקודה מוארת נעה סביב השעון צעד אחר צעד. לפעמים היא קופצת שני צעדים – לחצו מיד כשזה קורה.',def:{trials:80,iv:900,tp:12},P:[['trials','מספר צעדים',20,400,10],['iv','זמן בין צעדים (מ״ש)',500,2500,100],['tp','אחוז קפיצות כפולות',5,30,1]],key:'פגיעות (%)',better:1,
+ async run(p){const G=RUN;const rts=[];let pos=0,hit=0,om=0,fa=0,tg=0;
+  disp(`<div class="ring">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<div class="rd" style="left:${116+100*Math.sin(a)}px;top:${116-100*Math.cos(a)}px"></div>`}).join('')}</div>`);
+  const S=shuf(Array.from({length:p.trials},(_,i)=>i>0&&i<=Math.max(1,Math.round((p.trials-1)*p.tp/100))));for(let i=0;i<p.trials;i++){const t=S[i];pos=(pos+(t?2:1))%12;document.querySelectorAll('.rd').forEach((e,j)=>e.classList.toggle('on',j===pos));
+   const r=await resp(p.iv,true);if(!G.alive)throw 0;if(t){tg++;r==null?om++:(hit++,rts.push(r))}else if(r!=null)fa++;if(t||r!=null)fbk(t&&r!=null)}
+  return{m:{'פגיעות (%)':tg?Math.round(hit/tg*100):0,'השמטות':om,'שגיאות עשייה':fa,[RT]:Math.round(avg(rts)),[VAR]:Math.round(vr(rts))},trials:rts}}};
+T.alt2={n:'קשב מתחלף – צבע / צורה',ins:'מופיעה צורה צבעונית ומעליה מילה: "צבע" – ענו מה הצבע, "צורה" – ענו מה הצורה. הכלל מתחלף.',def:{trials:30,k:3},P:T.alt.P,key:ACC,better:1,
+ async run(p){const G=RUN;const rts=[],sw=[],rp=[];let ok=0,prev=-1;for(let i=0;i<p.trials;i++){const rule=Math.floor(i/p.k)%2,c=ri(0,1),s=ri(0,1),cor=rule?s:c,sv=i>0&&rule!==prev;prev=rule;
+  const r=await ask(`<div style="font-size:24px;font-weight:700">${rule?'צורה':'צבע'}</div><div style="width:110px;height:110px;background:${c?'#2563eb':'#dc2626'};border-radius:${s?'12px':'50%'};box-shadow:0 8px 22px rgba(0,0,0,.3)"></div>`,rule?['עיגול','ריבוע']:['אדום','כחול'],cor);if(!G.alive)throw 0;
+  if(r.i===cor){ok++;rts.push(r.rt);(sv?sw:rp).push(r.rt)}disp('');await w(400)}
+  return{m:{[ACC]:Math.round(ok/p.trials*100),[RT]:Math.round(avg(rts)),'מחיר החלפה (מ״ש)':sw.length&&rp.length?Math.round(avg(sw)-avg(rp)):null,'שגיאות':p.trials-ok},trials:rts}}};
+T.trail={n:'חיבור נקודות (מספרים ואותיות)',ins:'לחצו על הפריטים לפי הסדר. מצב 1: מספרים (1,2,3…). מצב 2: לסירוגין מספר ואות – 1, א, 2, ב, 3, ג… מצב 3: כל מספר מופיע בשני צבעים (ורוד וצהוב). חברו לפי הסדר ובצבעים לסירוגין – 1 ורוד, 2 צהוב, 3 ורוד… והתעלמו מהעיגול בצבע השני. מצב 4: משלבים הכול – מספר בוורוד, אות בצהוב, מספר בוורוד… (1 ורוד, א צהוב, 2 ורוד, ב צהוב…). כל פריט מופיע בשני הצבעים, ורק הצבע הנכון נחשב.',def:{n:10,mode:2},P:[['n','מספר פריטים',4,20,1],['mode','מצב (1=מספרים, 2=מספרים ואותיות, 3=החלפת צבעים, 4=מספרים+אותיות+צבעים)',1,4,1]],key:'זמן כולל (שנ׳)',better:-1,
+ async run(p){const G=RUN;const n=PR?Math.min(p.n,6):p.n,Lt='אבגדהוזחטיכלמ',seq=[];let a=1,b=0;for(let i=0;i<n;i++)seq.push((p.mode==2||p.mode==4)&&i%2?Lt[b++]:a++);
+  const it=seq.map((x,i)=>({s:x,i,c:p.mode>=3?i%2:-1}));if(p.mode>=3)seq.forEach((x,i)=>it.push({s:x,i:-1,c:1-i%2}));const pos=p.mode>=3?cvPos(it.length,8,5):cvPos(n,6,4),tm=[];let nx=0,er=0;const t0=performance.now();
+  disp(`<div class="cv">${it.map((o,k)=>`<span class="nd" data-i="${o.i}" style="left:${pos[k][0]}%;top:${pos[k][1]}%${o.c<0?'':';background:'+(o.c?'#eab308;color:#1f2937':'#ec4899')}">${o.s}</span>`).join('')}<span class="st0" style="left:${pos[0][0]}%;top:${pos[0][1]}%;transform:translate(-50%,${pos[0][1]>25?'-145%':'45%'})">${pos[0][1]>25?'👇':'👆'}</span></div>`);
+  await new Promise(res=>document.querySelectorAll('.nd').forEach(e=>e.onclick=()=>{if(e.classList.contains('dn'))return;if(+e.dataset.i===nx){e.classList.add('dn');if(e.style.background){e.style.boxShadow='0 0 0 4px #16a34a';e.style.opacity='.75'}nx++;$('.st0')?.remove();tm.push(performance.now());fbk(true);if(nx===n)res()}else{er++;fbk(false)}}));
+  if(!G.alive)throw 0;const tot=(performance.now()-t0)/1000;
+  return{m:{'זמן כולל (שנ׳)':Math.round(tot*10)/10,'שגיאות':er,'זמן ממוצע לפריט (שנ׳)':Math.round(tot/n*100)/100},trials:tm.map((x,i)=>i?x-tm[i-1]:x-t0)}}};
+T.q4={n:'זיהוי בארבעה אזורים (התעלמות)',ins:'התבוננו בנקודה המרכזית +. בכל פעם שמופיע כוכב ⭐ באחד מארבעת אזורי המסך – לחצו מיד (על המסך או ברווח).',def:{trials:40,dur:1000,gap:1500},P:[['trials','מספר גירויים',8,200,4],['dur','זמן הצגה (מ״ש)',300,3000,100],['gap','זמן בין גירויים (מ״ש)',800,4000,100]],key:ACC,better:1,
+ grps:[['אחוז זיהוי לפי אזור – גרף משותף','אחוז זיהוי (%)',Q.map(q=>`זיהוי ${q} (%)`),Q],['זמן תגובה לפי אזור – גרף משותף','זמן (מ״ש)',Q.map(q=>`RT ${q} (מ״ש)`),Q]],
+ async run(p){const G=RUN;const per=[0,1,2,3].map(()=>({n:0,h:0,r:[]})),ord=[];for(let i=0;i<p.trials;i++)ord.push(i%4);shuf(ord);
+  disp(`<div class="q4"><div class="fx">+</div>${[0,1,2,3].map(i=>`<div class="qc" id="q${i}"></div>`).join('')}</div>`);
+  for(const q of ord){await w(rnd(p.gap*.6,p.gap*1.2));$('#q'+q).innerHTML=`<span class="tg" style="left:${ri(18,75)}%;top:${ri(18,75)}%">⭐</span>`;setTimeout(()=>{const c=$('#q'+q);if(c)c.innerHTML=''},p.dur);
+   const r=await resp(p.dur,true);if(!G.alive)throw 0;per[q].n++;if(r!=null){per[q].h++;per[q].r.push(r)}fbk(r!=null)}
+  const all=per.flatMap(x=>x.r),H=per.reduce((a,x)=>a+x.h,0),m={[ACC]:Math.round(H/p.trials*100),[RT]:Math.round(avg(all))};
+  per.forEach((x,i)=>{m[`זיהוי ${Q[i]} (%)`]=x.n?Math.round(x.h/x.n*100):0;m[`RT ${Q[i]} (מ״ש)`]=Math.round(avg(x.r))});m['הפרש ימין־שמאל (פגיעות)']=per[1].h+per[3].h-per[0].h-per[2].h;
+  return{m,trials:all,q:per.map(x=>({n:x.n,h:x.h,rt:Math.round(avg(x.r))}))}}};
+T.can={n:'איתור מטרות על כל המסך',ins:'על המסך מפוזרים סמלים. לחצו על כל הכוכבים ⭐ שתמצאו (לא על שאר הסמלים). בסיום לחצו "סיימתי".',def:{t:4,d:8,sec:60},P:[['t','מטרות בכל אזור',1,8,1],['d','מסיחים בכל אזור',2,12,1],['sec','זמן מרבי (שנ׳)',15,180,5]],key:ACC,better:1,
+ grps:[['אחוז מטרות שנמצאו לפי אזור – גרף משותף','אחוז (%)',Q.map(q=>`נמצאו ${q} (%)`),Q]],
+ async run(p){const G=RUN;const t=PR?Math.min(p.t,2):p.t,d=PR?3:p.d,per=[0,1,2,3].map(()=>({n:t,h:0}));let er=0,it=[];
+  for(let q=0;q<4;q++)cvPos(t+d,4,4).slice(0,t+d).forEach(([x,y],k)=>{const X=(q%2)*50+x/2,Y=(q>>1)*50+y/2;it.push(`<span class="it" data-q="${q}" data-t="${k<t?1:0}" style="left:${X}%;top:${Y}%;transform:translate(-50%,-50%)">${k<t?'⭐':DIS[ri(0,5)]}</span>`)});
+  const t0=performance.now();disp(`<div class="cv">${it.join('')}<i class="vl"></i><i class="hl"></i></div><div class="row"><button id="dn">סיימתי</button></div>`);
+  await new Promise(res=>{const to=setTimeout(res,p.sec*1000);$('#dn').onclick=()=>{clearTimeout(to);res()};document.querySelectorAll('.it').forEach(e=>e.onclick=ev=>{ev.stopPropagation();if(e.dataset.d)return;e.dataset.d=1;if(e.dataset.t==='1'){e.classList.add('dn');per[+e.dataset.q].h++;fbk(true)}else{er++;e.classList.add('bad');fbk(false)}})});
+  if(!G.alive)throw 0;const H=per.reduce((a,x)=>a+x.h,0),m={[ACC]:Math.round(H/(4*t)*100),'זמן (שנ׳)':Math.round((performance.now()-t0)/100)/10,'לחיצות שגויות':er};
+  per.forEach((x,i)=>m[`נמצאו ${Q[i]} (%)`]=Math.round(x.h/x.n*100));m['הפרש ימין־שמאל (מטרות)']=per[1].h+per[3].h-per[0].h-per[2].h;
+  return{m,trials:[],q:per.map(x=>({n:x.n,h:x.h,rt:0}))}}};
+const aM=id=>MODS.find(m=>m.id===id).t;
+aM('ar').push('rta','tap');aM('inh').push('gng2','anti');aM('wm').push('sim','span');aM('foc').push('srch','flk');aM('sus').push('ax','vig');aM('alt').push('alt2','trail');
+MODS.push({id:'neg',n:'התעלמות מרחבית',d:'זיהוי אזורי מסך מוזנחים – ארבעה רבעים',t:['q4','can']});
+
+function heat(q){return`<div class="hm">${q.map((x,i)=>{const pc=x.n?Math.round(x.h/x.n*100):0;return`<div style="background:color-mix(in srgb,#16a34a ${pc}%,#dc2626)"><b>${Q[i]}</b><div>${pc}% (${x.h}/${x.n})</div>${x.rt?`<div>${x.rt} מ״ש</div>`:''}</div>`}).join('')}</div>`}
+function lc(t,S,xl,yl){const W=600,H=290,L=62,Rr=18,Tp=24,B=56,pw=W-L-Rr,ph=H-Tp-B,col=['#2563eb','#dc2626','#16a34a','#d97706'];
+ const all=S.flatMap(s=>s.v).filter(v=>v!=null);if(!all.length)return'';let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1}else{const d=(mx-mn)*.12;mn-=d;mx+=d}
+ const nL=Math.max(...S.map(s=>s.v.length)),X=i=>L+(nL>1?i*pw/(nL-1):pw/2),Y=v=>Tp+ph-(v-mn)/(mx-mn)*ph,f=v=>Math.round(v*10)/10;let g='';
+ for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4;g+=`<line class="gr" x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tx ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${f(v)}</text>`}
+ const st=Math.ceil(nL/12);for(let i=0;i<nL;i+=st)g+=`<line class="gr" x1="${X(i)}" x2="${X(i)}" y1="${Tp}" y2="${Tp+ph}" style="opacity:.35"/><text class="tx ax" x="${X(i)}" y="${Tp+ph+18}" text-anchor="middle">${i+1}</text>`;
+ g+=`<line class="axl" x1="${L}" y1="${Tp}" x2="${L}" y2="${Tp+ph}"/><line class="axl" x1="${L}" y1="${Tp+ph}" x2="${W-Rr}" y2="${Tp+ph}"/><text class="tx" font-size="12" x="${L+pw/2}" y="${H-8}" text-anchor="middle">${xl}</text><text class="tx" font-size="12" transform="rotate(-90 14 ${Tp+ph/2})" x="14" y="${Tp+ph/2}" text-anchor="middle">${yl}</text>`;
+ S.forEach((s,k)=>{const c=col[k%4],pv=s.v.map((v,i)=>[i,v]).filter(a=>a[1]!=null),pts=pv.map(a=>X(a[0])+','+Y(a[1])).join(' ');if(S.length===1&&pv.length>1)g+=`<polygon points="${X(pv[0][0])},${Tp+ph} ${pts} ${X(pv[pv.length-1][0])},${Tp+ph}" fill="${c}" opacity=".12"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+s.v.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"/>${S.length===1&&nL<=12?`<text class="tx ax" x="${X(i)}" y="${Y(v)-9}" text-anchor="middle">${f(v)}</text>`:''}`).join('')});
+ return`<div class="ch"><b>${t}</b>${S.length>1?`<div class="lg">${S.map((s,k)=>`<span><span style="color:${col[k%4]}">●</span> ${s.n}</span>`).join('')}</div>`:''}<svg viewBox="0 0 ${W} ${H}">${g}</svg></div>`}
+let V=()=>{};const CPX={1:'🐑',2:'🐦',3:'🦆',4:'🐇',5:'🐢',6:'🦋',8:'🎈',9:'🌳'};const GAMES=['tap','gng2','sim','srch','cpt','can','trail'],GI={tap:'🎈',gng2:'🍎',sim:'🌈',srch:'🐞',cpt:'🎯',can:'⭐',trail:'🔢'},GN={tap:'הכו את הדמות',cpt:'צלף'};
+const bk=id=>cur.mode==='game'&&GAMES.includes(id)?'gmenu()':`menu('${modOf(id).id}')`;
+const cin=id=>{cur.mode='clinic';ins(id)},gin=id=>{cur.mode='game';ins(id)};
+function gmenu(){RUN.alive=false;onResp=null;
+ h(bar('home()')+'<h1>🎮 משחקים</h1><div class="sm">מסווגים לפי התפקוד הקוגניטיבי שהם מתרגלים. המדידה זהה לזו שבמצב הקליני.</div>'+MODS.map(m=>{const g=m.t.filter(t=>GAMES.includes(t));return g.length?`<h2>${m.n} <span class="sm">· ${m.d}</span></h2><div class="grid">${g.map(t=>`<button class="mod" onclick="gin('${t}')"><b>${GI[t]} ${GN[t]||T[t].n}</b><span class="sm">${T[t].n}</span></button>`).join('')}</div>`:''}).join(''))}
+const gm=()=>!!cur&&cur.mode==='game';const NA=v=>v==null?'—':v;
+function gHTML(id,all){const t=T[id],ks=[...new Set(all.flatMap(r=>Object.keys(r.m)))];let s='';
+ (t.grps||[]).forEach(g=>s+=lc(g[0],g[2].map((k,i)=>({n:g[3][i],v:all.map(r=>r.m[k]??null)})),'מספר ביצוע',g[1]));
+ return s+(t.grps?'<h2>כל מדד בנפרד</h2>':'')+ks.map(k=>lc(k,[{n:k,v:all.map(r=>r.m[k]??null)}],'מספר ביצוע',k)).join('')}
+function hl(id){const t=T[id],rs=cur.results.map((r,i)=>[r,i]).filter(a=>a[0].task===id);
+ return '<h2>היסטוריית ביצועים</h2>'+(rs.length?`<table>${rs.map((a,n)=>`<tr><td>${n+1}</td><td>${a[0].date}</td><td>${t.key}: <b>${NA(a[0].m[t.key])}</b></td><td class="np"><button class="sec" onclick="delR(${a[1]},this)">מחיקה</button></td></tr>`).join('')}</table><div class="sm">המספר בטבלה הוא מספר הביצוע בגרפים.</div>`:'<div class="sm">אין ביצועים שמורים.</div>')}
+function delR(i,b){if(!b.dataset.s){b.dataset.s=1;b.textContent='לחצו שוב לאישור';return}const rec=cur.results[i];cur.results.splice(i,1);save();if(R&&R.rec===rec){R.sv=false;R.rec=null}V()}
+function saveR(){if(R.sv)return;const rec={task:R.id,...R.r};cur.results.push(rec);R.rec=rec;R.sv=true;save();V()}
+function res(r,id,sv,rec,msg){const t=T[id];R={r,id,sv,rec};V=()=>res(R.r,R.id,R.sv,R.rec,'');
+ const all=cur.results.filter(x=>x.task===id),mb=bk(id);
+ h(bar(mb)+`<div class="card"><h2>תוצאות – ${t.n}</h2><div class="sm">מטופל/ת: ${esc(cur.name)} · תאריך: ${r.date} · מצב: ${r.mode||'קליני'} · ${sv?'✓ נשמר אוטומטית':(PR?'🔰 תרגול – לא נשמר':'⚠ הביצוע הזה נמחק מההיסטוריה')}</div>
+ ${msg?`<div class="card" style="border-color:var(--ac)">🎚 ${msg}</div>`:''}
+ <div class="sm">פרמטרים: ${t.P.map(x=>`${x[1]}: ${r.p[x[0]]}`).join(' · ')}</div>
+ <table>${Object.entries(r.m).map(([k,v])=>`<tr><td>${k}</td><td><b>${NA(v)}</b></td></tr>`).join('')}</table>
+ ${r.trials.length?`<div class="sm">זמני תגובה בניסיונות (מ״ש): ${r.trials.map(Math.round).join(', ')}</div>`:''}
+ ${r.q?'<h2>מפת אזורי מסך (ירוק = זוהה, אדום = הוזנח)</h2>'+heat(r.q):''}<div id="ex"></div>
+ <h2>ביצוע נוכחי</h2>${lc('זמני תגובה לפי ניסיון',[{n:'',v:r.trials.map(Math.round)}],'מספר ניסיון','זמן (מ״ש)')}
+ ${sv?`<h2>מצטבר – ${all.length} ביצועים</h2>`+gHTML(id,all):''}${PR?'':hl(id)}</div>
+ <div class="row np">${!sv&&!PR?'<button onclick="saveR()">שמירה מחדש</button>':''}<button class="sec" onclick="try{print()}catch(e){}">הדפסה</button><button class="sec" onclick="${mb}">תפריט</button><button onclick="go('${id}')">הרצה חוזרת</button><button class="sec" onclick="best()">ביצוע מיטבי</button></div>`)}
+function best(){const t=T[R.id],rs=cur.results.filter(r=>r.task===R.id&&r.m[t.key]!=null);
+ if(!rs.length){$('#ex').innerHTML='<h2>ביצוע מיטבי</h2><div class="sm">אין עדיין ביצועים שמורים למשימה זו.</div>';return}
+ const b=rs.reduce((a,c)=>(c.m[t.key]-a.m[t.key])*t.better>0?c:a);
+ $('#ex').innerHTML=`<h2>ביצוע מיטבי בעבר (לפי: ${t.key})</h2><div class="sm">${b.date}</div><table>${Object.entries(b.m).map(([k,v])=>`<tr><td>${k}</td><td><b>${NA(v)}</b></td><td class="sm">נוכחי: ${NA(R.r.m[k])}</td></tr>`).join('')}</table>`}
+function hv(id){V=()=>hv(id);const all=cur.results.filter(r=>r.task===id);
+ h(bar(`ins('${id}')`)+`<div class="card"><h2>${T[id].n} – גרפים והיסטוריה</h2>${all.length?`<h2>מצטבר – ${all.length} ביצועים</h2>`+gHTML(id,all):''}${hl(id)}</div>`)}
+function ins(id){const t=T[id],p=pp(id),mb=bk(id),n=cur.results.filter(r=>r.task===id).length;
+ h(bar(mb)+`<div class="card"><h2>${t.n}</h2><p>${t.ins}</p><div class="sm">פרמטרים: ${t.P.map(x=>`${x[1]}: <b>${p[x[0]]}</b>`).join(' · ')}</div><label class="sm"><input type="checkbox" ${autoOn(id)?'checked':''} onchange="setAuto('${id}',this.checked)"> 🎚 התאמה אוטומטית של קושי אחרי כל ביצוע (עולה בביצוע 90% ומעלה, יורד מתחת ל־65%)</label>${t.skin&&gm()?`<div class="sm">🎮 מצב משחקי: ${t.gtx}. המדידה זהה למצב הקליני.</div>`:''}<div class="sm">כל ביצוע נשמר אוטומטית ומתווסף לגרפים. מחיקה ידנית – במסך ההיסטוריה.</div><div class="row"><button class="sec" onclick="${mb}">יציאה</button><button onclick="go('${id}')">הפעלה</button><button class="sec" onclick="go('${id}',1)">🔰 ניסיון תרגול</button><button class="sec" onclick="hv('${id}')">📊 גרפים והיסטוריה (${n})</button><button class="sec" onclick="prm('${id}')">שינוי פרמטרים</button><button class="sec" onclick="rst('${id}')">ברירת מחדל</button></div></div>`)}
+async function go(id,pr){PR=!!pr;RUN={alive:true};const G=RUN,t=T[id];let p=pp(id);if(PR)p={...p,trials:Math.min(p.trials||5,5)};
+ h(`<div class="card"><div class="sm">${PR?'🔰 ניסיון תרגול – עם משוב, לא נשמר':''}</div><div class="stage${gm()&&t.skin?' gm':''}" id="st" onpointerdown="onResp&&onResp()"></div><div class="row np"><button class="sec" onclick="RUN.alive=false;onResp=null;ins('${id}')">עצירה ויציאה</button></div></div>`);
+ try{for(let c=3;c>0;c--){disp(`<div class="big">${c}</div>`);await w(800)}
+  const r=await t.run(p);onResp=null;if(!G.alive)return;
+  for(const k in r.m)if(typeof r.m[k]==='number'&&!isFinite(r.m[k]))r.m[k]=null;
+  const rr={date:new Date().toLocaleString('he-IL'),p,m:r.m,trials:r.trials,q:r.q,mode:gm()&&t.skin?'משחקי':'קליני'};
+  if(PR)res(rr,id,false,null,'');
+  else{const rec={task:id,...rr};cur.results.push(rec);const msg=autoOn(id)?adapt(id,rr):'';save();const sc=Math.round(score(rr.m,rr.p,id)),st=sc>=90?3:sc>=75?2:sc>=50?1:0;res(rr,id,true,rec,(rr.mode==='משחקי'?`🎖 צלף: ${'⭐'.repeat(st)||'המשיכו להתאמן'} (${sc}%)<br>`:'')+msg)}
+ }catch(e){if(e)console.error(e)}}
+const AD={rt:[['maxD',1]],rta:[['maxD',1]],tap:[['trials',2]],gng:[['dur',-100],['ng',5]],gng2:[['dur',-100],['ng',5]],anti:[['trials',4]],nb:[['n',1],['iv',-250]],sim:[['s',1]],span:[['s',1],['rev',1]],stp:[['inc',10]],flk:[['inc',10]],srch:[['lvl',1],['cnt',4],['sec',-1]],cpt:[['iv',-100],['tp',-5]],ax:[['iv',-100],['tp',-5]],vig:[['iv',-100],['tp',-1]],alt:[['k',-1]],alt2:[['k',-1]],trail:[['mode',1],['n',2]],q4:[['dur',-100],['gap',-200]],can:[['d',2],['sec',-5]]};
+const autoOn=id=>(cur.auto||{})[id]!==false;
+function setAuto(id,v){cur.auto=cur.auto||{};cur.auto[id]=v;save()}
+function score(m,p,id){if(m[ACC]!=null)return m[ACC];if(m['פגיעות (%)']!=null)return Math.max(0,m['פגיעות (%)']-(m['שגיאות עשייה']||0)*100/(p.trials||1));if(id==='trail')return Math.max(0,100-m['שגיאות']*100/p.n);const e=(m['שגיאות עשייה (לחיצה מוקדמת)']||0)+(m['השמטות']||0);return Math.max(0,100-e*100/(p.trials||1))}
+function adapt(id,r){if(r.m['פגיעות (%)']===null)return'לא היו מטרות בביצוע זה – הקושי לא שונה.';const t=T[id],sc=Math.round(score(r.m,r.p,id)),dir=sc>=90?1:sc<65?-1:0;if(!dir)return`ביצוע ${sc}% – הקושי נשאר ללא שינוי (טווח יעד: 65–89%).`;
+ const p=pp(id);for(const[k,d]of(dir>0?AD[id]:[...AD[id]].reverse())){const df=t.P.find(x=>x[0]===k),old=p[k],nv=Math.min(df[3],Math.max(df[2],Math.round((old+d*dir)*100)/100));
+  if(nv!==old){cur.params[id]={...p,[k]:nv};return`ביצוע ${sc}% – ${dir>0?'הקושי הועלה':'הקושי הורד'}: ${df[1]} מ־${old} ל־${nv}. הפרמטר החדש ישמש בהרצה הבאה.`}}
+ return`ביצוע ${sc}% – הקושי כבר בקצה הטווח האפשרי.`}
+const _home=home;home=function(){_home();app.insertAdjacentHTML('beforeend',`<div class="card"><label><input type="checkbox" ${DB.fb===false?'':'checked'} onchange="DB.fb=this.checked;save()"> משוב במהלך המשחקים (✓/✗ וצליל)</label></div>`)};
+function mig(){const O='שונות (עקביות)';DB.patients.forEach(p=>(p.results||[]).forEach(r=>{if(r.m&&O in r.m){const o={};for(const k in r.m)o[k===O?VAR:k]=k===O?(x=>isFinite(x)?Math.round(x):null)(vr(r.trials||[])):r.m[k];r.m=o}}))}
+mig();save();
+home();
+</script></body></html>
